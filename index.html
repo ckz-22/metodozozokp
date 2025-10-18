@@ -1,0 +1,190 @@
+<!DOCTYPE html>  
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ratinho Métodos</title>
+  <link rel="icon" href="https://imgur.com/eMIXiU6.png">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color:#c8f0c8;
+      background:#000;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    #matrix{position:fixed;inset:0;z-index:0;display:block}
+    .card{position:relative;z-index:2;width:100%;max-width:980px;background:linear-gradient(135deg, rgba(0,0,0,0.55), rgba(0,0,0,0.35));border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,0.6);padding:28px;display:flex;gap:20px;align-items:center;backdrop-filter: blur(6px);border:1px solid rgba(50,255,50,0.06)}
+    .left{width:240px;flex-shrink:0;display:flex;flex-direction:column;align-items:center}
+    .avatar{width:200px;height:200px;border-radius:12px;overflow:hidden;border:3px solid rgba(50,255,50,0.12);background:linear-gradient(180deg,#071a07,#0b210b);display:flex;align-items:center;justify-content:center}
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .title{margin-top:12px;font-size:20px;font-weight:700;letter-spacing:0.6px;text-align:center}
+    .subtitle{font-size:13px;opacity:0.8;margin-top:6px}
+    .right{flex:1}
+    .headline{font-size:28px;font-weight:800;margin-bottom:8px}
+    .desc{opacity:0.85;margin-bottom:18px}
+    .buttons{display:flex;gap:12px;flex-wrap:wrap;flex-direction:row}
+    .btn{
+      padding:12px 18px;
+      border-radius:10px;
+      background:linear-gradient(90deg,#0a2,#073);
+      border:1px solid rgba(0,255,0,0.25);
+      cursor:pointer;
+      font-weight:700;
+      backdrop-filter: blur(4px);
+      transition:transform .12s ease, box-shadow .12s ease;
+      color:#001;
+    }
+    .btn:hover{
+      transform:translateY(-4px);
+      box-shadow:0 8px 24px rgba(0,255,0,0.45);
+    }
+    .small{margin-top:14px;font-size:12px;opacity:0.7}
+    @media (max-width:760px){.card{flex-direction:column;align-items:center}.left{width:100%;display:flex;align-items:center}.right{text-align:center}.headline{font-size:22px}}
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <main class="card" role="main">
+    <section class="left">
+      <div class="avatar" aria-hidden="true">
+        <img src="https://imgur.com/eMIXiU6.png" alt="Ratinho" />
+      </div>
+      <div class="title">Ratinho Métodos</div>
+      <div class="subtitle">Coleção de métodos do Ratinho</div>
+    </section>
+
+    <section class="right">
+      <div class="headline">Bem-vindo ao Ratinho Métodos</div>
+      <div class="desc">Escolha seu metodo de scam</div>
+      <div class="buttons">
+        <button class="btn" id="moreira">Método Moreira</button>
+        <button class="btn" id="ratinho">Método Ratinho</button>
+        <button class="btn" id="cofizin">Método Cofizin</button>
+      </div>
+      <div class="small">Dica: cada método requer uma senha para acessar.</div>
+    </section>
+  </main>
+
+  <script>
+    const SUCCESS_LINK = 'https://www.roblox.com/share?code=d62eea241ad49f4c9b44eb4962e28571&type=Server';
+
+    function openPasswordTab(title, pw){
+      const w = window.open('', '_blank');
+      if(!w){ alert('Bloqueador de pop-up impediu a abertura da nova aba.'); return; }
+      const html = `<!doctype html>
+      <html lang="pt-BR">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>${title}</title>
+        <style>
+          @keyframes fadeIn {
+            from { opacity:0; transform:translateY(-40px); }
+            to   { opacity:1; transform:translateY(0); }
+          }
+          @keyframes fadeOut {
+            from { opacity:1; transform:translateY(0); }
+            to   { opacity:0; transform:translateY(-40px); }
+          }
+          body{
+            background:#050505;
+            color:#dfffd7;
+            font-family:Arial,Helvetica,sans-serif;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            height:100vh;
+            margin:0;
+            opacity:0;
+            animation:fadeIn 0.6s ease forwards;
+          }
+          body.fade-out {
+            animation: fadeOut 0.5s ease forwards;
+          }
+          .box{background:rgba(0,0,0,0.6);padding:28px;border-radius:10px;border:1px solid rgba(50,255,50,0.12);width:min(460px,90%)}
+          h1{font-size:20px;margin-bottom:10px}
+          p{opacity:0.85;margin-bottom:16px}
+          .input-group{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+          input{flex:1;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:#0b0b0b;color:#e6ffe6}
+          button{padding:10px 14px;border-radius:8px;border:none;background:#0bda0b;font-weight:700;cursor:pointer}
+          .err{color:#ffb3b3;margin-top:8px}
+        </style>
+      </head>
+      <body>
+        <div class="box">
+          <h1>Insira a senha</h1>
+          <p>Digite a senha para acessar o método.</p>
+          <div class="input-group">
+            <input id="pass" type="password" placeholder="Senha" autocomplete="off" />
+            <button id="toggle" aria-label="Mostrar senha">👁️</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="confirm">Confirmar</button>
+            <button id="cancel" style="background:transparent;color:#dfffd7;border:1px solid rgba(255,255,255,0.06);">Cancelar</button>
+          </div>
+          <div id="msg" class="err" aria-live="polite"></div>
+        </div>
+        <script>
+          const passInput = document.getElementById('pass');
+          const toggleBtn = document.getElementById('toggle');
+          const body = document.body;
+
+          document.getElementById('confirm').addEventListener('click', ()=>{
+            if(passInput.value === "${pw}"){
+              body.classList.add('fade-out');
+              setTimeout(()=>{ window.location.href = '${SUCCESS_LINK}'; }, 500);
+            } else {
+              document.getElementById('msg').textContent='Senha incorreta. Tente novamente.';
+            }
+          });
+
+          document.getElementById('cancel').addEventListener('click', ()=>{
+            body.classList.add('fade-out');
+            setTimeout(()=>{ window.close(); }, 500);
+          });
+
+          passInput.addEventListener('keydown', (e)=>{
+            if(e.key==='Enter') document.getElementById('confirm').click();
+          });
+
+          toggleBtn.addEventListener('click', ()=>{
+            if(passInput.type==='password'){
+              passInput.type='text';
+              toggleBtn.textContent='🙈';
+              toggleBtn.setAttribute('aria-label','Ocultar senha');
+            } else {
+              passInput.type='password';
+              toggleBtn.textContent='👁️';
+              toggleBtn.setAttribute('aria-label','Mostrar senha');
+            }
+            passInput.focus();
+          });
+        <\/script>
+      </body>
+      </html>`;
+      w.document.open(); w.document.write(html); w.document.close();
+    }
+
+    document.getElementById('moreira').addEventListener('click', ()=>{ openPasswordTab('Método Moreira','metodomoreira'); });
+    document.getElementById('ratinho').addEventListener('click', ()=>{ openPasswordTab('Método Ratinho','metodoratinho'); });
+    document.getElementById('cofizin').addEventListener('click', ()=>{ openPasswordTab('Método Cofizin','metodocofizin'); });
+
+    // Fundo estilo Matrix
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth; let H = canvas.height = innerHeight;
+    const cols = Math.floor(W/14)+1; const ypos=Array(cols).fill(0);
+    const letters='01ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßabcdefghijklmnopqrstuvwxyz0123456789';
+    function matrixResize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+    window.addEventListener('resize',matrixResize);
+    function draw(){ctx.fillStyle='rgba(0,0,0,0.12)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#8cff8c';ctx.font='14px monospace';for(let i=0;i<ypos.length;i++){const text=letters.charAt(Math.floor(Math.random()*letters.length));const x=i*14;ctx.fillText(text,x,ypos[i]);if(ypos[i]>H+Math.random()*10000)ypos[i]=0;else ypos[i]+=14+Math.random()*6;}}
+    setInterval(draw,55);
+  </script>
+</body>
+</html>
